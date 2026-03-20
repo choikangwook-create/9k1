@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>9K1</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080f;--surface:#0c0e1a;--card:#101220;--card2:#13152a;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);
+  --text:#d8dded;--muted:#606880;--muted2:#8893b0;--white:#fff;
+  --like:#22c55e;--dislike:#ef4444;--accent:#4f7aff;--accent2:#7b9fff;--gold:#e6b84a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6;}
+
+/* HEADER */
+.header{display:flex;align-items:center;gap:1.2rem;padding:1rem 2rem;height:68px;box-sizing:border-box;background:rgba(7,8,15,.92);backdrop-filter:blur(12px);position:fixed;top:0;left:0;right:0;z-index:50;}
+.logo{font-family:'JetBrains Mono',monospace;font-size:1.7rem;font-weight:700;color:var(--white);letter-spacing:.05em;cursor:pointer;flex-shrink:0;display:flex;align-items:baseline;gap:.6rem;}
+.header-center{flex:1;display:flex;justify-content:center;align-items:center;}
+.logo span{color:var(--accent2);}
+.logo-sub{font-family:'Noto Sans KR',sans-serif;font-size:.72rem;font-weight:400;color:var(--muted);letter-spacing:.02em;white-space:nowrap;}
+.search-wrap{max-width:280px;margin-left:auto;position:relative;display:flex;align-items:center;}
+.navbar{position:fixed;top:68px;left:0;right:0;z-index:49;background:rgba(7,8,15,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.sort-bar{display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.4rem 2rem;border-bottom:none;background:transparent;border-left:3px solid rgba(79,122,255,.4);}
+.search-icon{position:absolute;left:10px;font-size:.85rem;pointer-events:none;opacity:.45;}
+.search-input{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--border2);border-radius:100px;padding:.35rem 2.2rem .35rem 2rem;font-size:.78rem;color:var(--text);font-family:'Noto Sans KR',sans-serif;outline:none;transition:border-color .15s;}
+.search-input::placeholder{color:var(--muted);}
+.search-input:focus{border-color:rgba(79,122,255,.5);background:rgba(79,122,255,.05);}
+.search-clear{position:absolute;right:8px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.75rem;padding:2px 5px;line-height:1;border-radius:50%;transition:color .15s;}
+.search-clear:hover{color:var(--text);}
+.header-right{font-size:.7rem;color:var(--muted);white-space:nowrap;flex-shrink:0;}
+
+/* PAGES */
+#page-list{display:block;padding-top:180px;}
+#page-detail{display:none;padding-top:130px;}
+
+/* CONTROLS */
+.controls{display:flex;align-items:center;justify-content:flex-start;gap:1rem;padding:.5rem 2rem;border-bottom:none;background:transparent;flex-wrap:wrap;}
+.party-bar{display:flex;justify-content:center;padding:.5rem 2rem;border-bottom:none;background:transparent;}
+.sort-tabs{display:flex;gap:.3rem;flex-wrap:wrap;}
+.sort-tab{background:none;border:1px solid transparent;color:var(--muted);padding:.3rem .8rem;border-radius:100px;font-size:.72rem;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.sort-tab:hover{color:var(--text);border-color:var(--border2);}
+.sort-tab.on{color:var(--white);background:rgba(79,122,255,.18);border-color:rgba(79,122,255,.5);}
+.party-filter{display:flex;gap:.3rem;flex-wrap:wrap;flex:1;justify-content:center;}
+.pf-btn{background:none;border:1px solid var(--border);color:var(--muted);padding:.25rem .65rem;border-radius:100px;font-size:.68rem;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.pf-btn:hover{color:var(--text);border-color:var(--border2);}
+.pf-btn.on{color:var(--white);background:rgba(79,122,255,.2);border-color:rgba(79,122,255,.6);}
+
+/* VIEW TOGGLE */
+.view-toggle{display:flex;gap:.25rem;flex-shrink:0;}
+.vt-btn{background:none;border:1px solid var(--border2);color:var(--muted);padding:.3rem .75rem;border-radius:100px;font-size:.72rem;font-family:'Noto Sans KR',sans-serif;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.vt-btn:hover{color:var(--text);}
+.vt-btn.on{color:var(--white);background:rgba(79,122,255,.18);border-color:rgba(79,122,255,.5);}
+
+/* MAP VIEW */
+#map-view{background:var(--surface);padding:1.25rem 1rem .5rem;}
+.map-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;justify-content:center;padding:.4rem 2rem;border-top:1px solid var(--border);}
+.legend-item{display:flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--muted2);}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.map-svg-wrap{overflow-x:auto;}
+#seat-svg{min-width:640px;width:100%;max-width:1100px;display:block;margin:0 auto;cursor:default;}
+.seat-tooltip{
+  position:fixed;pointer-events:none;z-index:100;
+  background:var(--card2);border:1px solid var(--border2);
+  border-radius:8px;padding:.45rem .75rem;
+  font-size:.78rem;color:var(--text);
+  white-space:nowrap;display:none;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+.map-hint{text-align:center;font-size:.68rem;color:var(--muted);padding:.5rem 0 .25rem;opacity:.7;}
+
+/* GRID (list view) */
+.member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--border);padding-top:0;}
+.no-results{grid-column:1/-1;text-align:center;padding:4rem;color:var(--muted);font-size:.85rem;}
+
+/* CARD */
+.m-card{background:var(--bg);padding:1.3rem 1.5rem 1.1rem;cursor:pointer;transition:background .12s;}
+.m-card:hover{background:var(--card);}
+.m-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:1rem;}
+.m-avatar{width:52px;height:52px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid var(--border2);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.m-avatar img{width:100%;height:100%;object-fit:cover;}
+.m-info{flex:1;min-width:0;}
+.m-name{font-size:1.05rem;font-weight:700;letter-spacing:-.02em;color:var(--white);}
+.m-role{font-size:.68rem;color:var(--accent2);font-weight:500;margin-top:1px;text-transform:uppercase;letter-spacing:.05em;}
+.m-district{font-size:.7rem;color:var(--muted2);margin-top:2px;}
+.m-terms{font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--gold);background:rgba(230,184,74,.1);border:1px solid rgba(230,184,74,.25);border-radius:100px;padding:.18rem .5rem;white-space:nowrap;flex-shrink:0;align-self:flex-start;}
+.party-pill{display:inline-block;font-size:.66rem;font-weight:600;padding:.18rem .6rem;border-radius:100px;margin-top:4px;}
+.m-vote-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
+.m-vbtn{display:flex;align-items:center;justify-content:center;gap:.35rem;border:1px solid var(--border2);background:var(--surface);color:var(--muted);padding:.5rem .4rem;border-radius:10px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:.78rem;font-weight:500;transition:all .15s;}
+.m-vbtn:hover{color:var(--text);border-color:var(--border2);}
+.m-vbtn.liked{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.5);color:var(--like);}
+.m-vbtn.disliked{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.5);color:var(--dislike);}
+.vbtn-label{font-size:.78rem;font-weight:600;}
+.vbtn-count{font-family:'JetBrains Mono',monospace;font-size:.72rem;opacity:.7;}
+.vbtn-check{font-size:.65rem;margin-left:1px;}
+.m-bottom{display:flex;align-items:center;margin-top:.65rem;}
+.m-total{font-size:.68rem;color:var(--muted);}
+
+/* DETAIL */
+.detail-back{display:flex;align-items:center;gap:.5rem;padding:.8rem 2rem;border-bottom:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:.75rem;color:var(--muted2);transition:color .15s;}
+.detail-back:hover{color:var(--text);}
+.detail-hero{display:grid;grid-template-columns:300px 1fr;border-bottom:1px solid var(--border);}
+.detail-left{border-right:1px solid var(--border);padding:2rem 1.75rem;display:flex;flex-direction:column;align-items:center;gap:1.25rem;background:var(--surface);}
+.d-photo{width:160px;height:200px;border-radius:12px;overflow:hidden;border:2px solid var(--border2);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:4rem;}
+.d-photo img{width:100%;height:100%;object-fit:cover;object-position:top;}
+.d-name-block{text-align:center;}
+.d-name{font-family:'Noto Serif KR',serif;font-size:1.6rem;font-weight:700;color:var(--white);letter-spacing:-.02em;}
+.d-role-tag{display:inline-block;margin-top:6px;font-size:.7rem;font-weight:500;color:var(--accent2);background:rgba(79,122,255,.12);border:1px solid rgba(79,122,255,.3);border-radius:100px;padding:.2rem .65rem;}
+.d-party-tag{display:inline-block;margin-top:4px;font-size:.72rem;font-weight:600;border-radius:100px;padding:.22rem .7rem;}
+.d-terms-tag{display:inline-block;margin-top:4px;font-size:.72rem;color:var(--gold);background:rgba(230,184,74,.1);border:1px solid rgba(230,184,74,.3);border-radius:100px;padding:.2rem .65rem;}
+.d-vote-block{width:100%;}
+.d-vote-title{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.6rem;text-align:center;}
+.d-vote-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.75rem;}
+.d-vbtn{display:flex;flex-direction:column;align-items:center;gap:.2rem;border:1px solid var(--border2);background:var(--card);color:var(--muted);padding:.75rem .5rem;border-radius:12px;cursor:pointer;transition:all .15s;font-family:'Noto Sans KR',sans-serif;}
+.d-vbtn:hover{border-color:var(--border2);color:var(--text);}
+.d-vbtn.liked{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.5);}
+.d-vbtn.disliked{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.5);}
+.d-vbtn-icon{font-size:1.5rem;line-height:1;}
+.d-vbtn-label{font-size:.82rem;font-weight:700;margin-top:2px;}
+.d-vbtn.liked .d-vbtn-label{color:var(--like);}
+.d-vbtn.disliked .d-vbtn-label{color:var(--dislike);}
+.d-vbtn-count{font-family:'JetBrains Mono',monospace;font-size:1.1rem;font-weight:600;color:var(--text);}
+.d-vbtn.liked .d-vbtn-count{color:var(--like);}
+.d-vbtn.disliked .d-vbtn-count{color:var(--dislike);}
+.d-vbtn-sub{font-size:.62rem;color:var(--muted);}
+.d-vote-summary{text-align:center;}
+.d-total-votes{font-size:.72rem;color:var(--muted);display:block;margin-bottom:4px;}
+.d-my-status{display:inline-block;font-size:.68rem;padding:.18rem .65rem;border-radius:100px;background:rgba(255,255,255,.06);color:var(--muted2);}
+.d-hint{font-size:.62rem;color:var(--muted);margin-top:4px;display:block;opacity:.7;}
+.detail-right{padding:2rem 2.5rem;}
+.d-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 2rem;margin-bottom:1.5rem;}
+.d-meta-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.d-meta-value{font-size:.88rem;color:var(--text);font-weight:500;margin-top:1px;}
+.d-sections{display:flex;flex-direction:column;}
+.d-section{border-top:1px solid var(--border);padding:1.5rem 0;}
+.d-section:last-child{border-bottom:1px solid var(--border);}
+.d-section-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);font-weight:600;margin-bottom:1rem;}
+.timeline{display:flex;flex-direction:column;gap:.75rem;}
+.tl-item{display:flex;gap:1rem;align-items:flex-start;}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0;margin-top:.4rem;}
+.tl-dot.active{background:var(--accent);}
+.tl-line-wrap{display:flex;flex-direction:column;align-items:center;}
+.tl-connector{width:1px;flex:1;background:var(--border);min-height:12px;margin-top:3px;}
+.tl-period{font-size:.68rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.tl-title{font-size:.85rem;color:var(--text);font-weight:500;margin-top:1px;}
+.tl-sub{font-size:.75rem;color:var(--muted2);margin-top:1px;}
+.tag-list{display:flex;flex-wrap:wrap;gap:.4rem;}
+.tag{font-size:.72rem;border:1px solid var(--border2);border-radius:100px;padding:.2rem .65rem;color:var(--muted2);}
+.tag.committee{background:rgba(79,122,255,.08);border-color:rgba(79,122,255,.25);color:var(--accent2);}
+.info-table{width:100%;border-collapse:collapse;}
+.info-table td{padding:.55rem 0;border-bottom:1px solid var(--border);font-size:.82rem;vertical-align:top;}
+.info-table td:first-child{color:var(--muted);width:30%;white-space:nowrap;padding-right:1rem;}
+.info-table tr:last-child td{border-bottom:none;}
+.badge-ok{font-size:.68rem;font-weight:600;background:rgba(34,197,94,.12);color:var(--like);border:1px solid rgba(34,197,94,.3);border-radius:100px;padding:.15rem .5rem;}
+.badge-warn{font-size:.68rem;font-weight:600;background:rgba(239,68,68,.12);color:var(--dislike);border:1px solid rgba(239,68,68,.3);border-radius:100px;padding:.15rem .5rem;}
+.act-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1rem;}
+.act-card{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:.75rem;text-align:center;}
+.act-card-num{font-family:'JetBrains Mono',monospace;font-size:1.3rem;font-weight:600;color:var(--white);}
+.act-card-label{font-size:.63rem;color:var(--muted);margin-top:2px;}
+
+@media(max-width:768px){
+  .detail-hero{grid-template-columns:1fr;}
+  .detail-left{border-right:none;border-bottom:1px solid var(--border);}
+  .d-meta-grid{grid-template-columns:1fr;}
+  .detail-right{padding:1.5rem 1.25rem;}
+  .act-grid{grid-template-columns:repeat(2,1fr);}
+  .controls,.header{padding:.85rem 1rem;gap:.5rem;}
+  .search-wrap{max-width:none;margin-left:auto;}
+  .header-right{display:none;}
+  .member-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo" onclick="goList()"><span>9K1</span><span class="logo-sub">제22대 국회 현황 및 호감도 공개</span></div>
+  <div class="header-center">
+    <div class="view-toggle">
+      <button class="vt-btn on" id="btn-map"  onclick="setView('map')">🏛 좌석맵</button>
+      <button class="vt-btn"    id="btn-list" onclick="setView('list')">☰ 목록</button>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="search-input" type="text"
+      placeholder="이름 또는 정당 검색..."
+      oninput="onSearch(this.value)" autocomplete="off">
+    <button class="search-clear" id="search-clear" onclick="clearSearch()" style="display:none">✕</button>
+  </div>
+
+</header>
+<div class="navbar" id="main-navbar">
+    <div class="party-bar">
+      <div class="party-filter" id="party-filter"></div>
+    </div>
+    <div class="sort-bar" id="sort-bar" style="display:none">
+      <div class="sort-tabs">
+        <button class="sort-tab on" onclick="setSort('name',this)">이름순</button>
+        <button class="sort-tab"   onclick="setSort('party',this)">정당순</button>
+        <button class="sort-tab"   onclick="setSort('ratio',this)">호감순</button>
+        <button class="sort-tab"   onclick="setSort('terms',this)">선수순</button>
+      </div>
+    </div>
+  <div class="map-legend" id="map-legend" style="display:none"></div>
+</div><!-- /navbar -->
+
+<div id="page-list">
+  <!-- MAP VIEW -->
+  <div id="map-view">
+    <div class="map-svg-wrap">
+      <svg id="seat-svg" viewBox="0 0 900 630" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+    <div class="map-hint">● 데이터 등록된 의원 좌석은 클릭하면 개인 페이지로 이동합니다</div>
+  </div>
+  <div class="seat-tooltip" id="seat-tooltip"></div>
+
+  <!-- LIST VIEW -->
+  <div class="member-grid" id="grid" style="display:none"></div>
+</div>
+
+<div id="page-detail">
+  <div class="detail-back" onclick="goList()">← 목록으로 돌아가기</div>
+  <div class="detail-hero">
+    <div class="detail-left">
+      <div class="d-photo" id="d-photo">👤</div>
+      <div class="d-name-block">
+        <div class="d-name" id="d-name"></div>
+        <div id="d-tags"></div>
+      </div>
+      <div class="d-vote-block">
+        <div class="d-vote-title" id="d-vote-title">민심 투표</div>
+        <div class="d-vote-btns">
+          <button class="d-vbtn" id="d-like-btn" onclick="detailVote('like')">
+            <span class="d-vbtn-icon">👍</span>
+            <span class="d-vbtn-label">호</span>
+            <span class="d-vbtn-count" id="d-like-count">0</span>
+            <span class="d-vbtn-sub">표</span>
+          </button>
+          <button class="d-vbtn" id="d-dislike-btn" onclick="detailVote('dislike')">
+            <span class="d-vbtn-icon">👎</span>
+            <span class="d-vbtn-label">불호</span>
+            <span class="d-vbtn-count" id="d-dislike-count">0</span>
+            <span class="d-vbtn-sub">표</span>
+          </button>
+        </div>
+        <div class="d-vote-summary">
+          <span class="d-total-votes" id="d-total-votes">아직 투표가 없습니다</span>
+          <span class="d-my-status" id="d-my-status" style="display:none"></span>
+          <span class="d-hint">버튼을 다시 누르면 취소 · 반대 버튼을 누르면 전환</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="d-meta-grid" id="d-meta-grid"></div>
+      <div class="d-sections" id="d-sections"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+const MEMBERS = [
+  {id:1,name:"이재명",gender:"남",born:"1964.01.22",party:"더불어민주당",district:"인천 계양을",role:"당 대표",terms:4,
+   photo:"https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Lee_Jae-myung_%282022%29.jpg/220px-Lee_Jae-myung_%282022%29.jpg",
+   partyHistory:[{period:"2022.08~현재",title:"더불어민주당 대표",sub:"제6대"},{period:"2018.07~2021.10",title:"경기도지사",sub:"제38대"},{period:"2010.07~2018.06",title:"성남시장",sub:"제34·35대"}],
+   committees:["법제사법위원회","국토교통위원회"],bills:{proposed:178,passed:42,attendance:87},
+   activities:[{period:"2024.05",title:"경기 북부 특별자치도 설치 법안 발의",sub:""},{period:"2023.11",title:"민생회복지원금 특별법 대표 발의",sub:""},{period:"2023.06",title:"전세사기 피해자 지원 특별법 통과",sub:""}],
+   criminal:"공직선거법 위반 1건 (2024년 1심 유죄, 항소심 진행 중)",criminalBadge:"warn",
+   assets:{year:2024,total:"15억 2천만 원",detail:"부동산 10억 2천만, 금융자산 5억"},education:"중앙대학교 법학과",career:"성남시장, 경기도지사"},
+  {id:2,name:"박찬대",gender:"남",born:"1968.08.17",party:"더불어민주당",district:"인천 연수갑",role:"원내대표",terms:3,photo:"",
+   partyHistory:[{period:"2024.04~현재",title:"더불어민주당 원내대표",sub:"제22대"},{period:"2022.05~2024.04",title:"정책위의장",sub:""}],
+   committees:["운영위원회","기획재정위원회"],bills:{proposed:89,passed:21,attendance:94},
+   activities:[{period:"2024.07",title:"상법 개정안 원내 추진",sub:""},{period:"2024.05",title:"채상병 특검법 상정",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"8억 4천만 원",detail:"부동산 5억, 금융 3억 4천만"},education:"서울대학교 법과대학",career:"변호사, 3선 의원"},
+  {id:3,name:"추미애",gender:"여",born:"1958.10.23",party:"더불어민주당",district:"경기 광명을",role:"의원",terms:6,
+   photo:"https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Choo_Mi-ae_2020.jpg/220px-Choo_Mi-ae_2020.jpg",
+   partyHistory:[{period:"2022~현재",title:"더불어민주당",sub:"6선"},{period:"2020.08~2021.01",title:"법무부장관",sub:"제67대"},{period:"2016.08~2018.08",title:"더불어민주당 대표",sub:""}],
+   committees:["법제사법위원회"],bills:{proposed:212,passed:55,attendance:91},
+   activities:[{period:"2024.06",title:"사법개혁 특위 위원장",sub:""},{period:"2023.09",title:"검찰청법 개정안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"12억 원",detail:"부동산 9억, 금융 3억"},education:"한양대학교 법학과",career:"판사, 법무부장관"},
+  {id:4,name:"윤재옥",gender:"남",born:"1963.05.01",party:"국민의힘",district:"대구 달서갑",role:"원내대표",terms:4,photo:"",
+   partyHistory:[{period:"2024.04~현재",title:"국민의힘 원내대표",sub:""},{period:"2012~현재",title:"국민의힘",sub:"4선"}],
+   committees:["운영위원회","행정안전위원회"],bills:{proposed:103,passed:28,attendance:92},
+   activities:[{period:"2024.07",title:"여야 원내대표 회동 추진",sub:""},{period:"2024.06",title:"예결위 운영",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"10억 1천만 원",detail:"부동산 7억, 금융 3억 1천만"},education:"경북대학교 법학과",career:"검사, 4선 의원"},
+  {id:5,name:"나경원",gender:"여",born:"1963.09.09",party:"국민의힘",district:"서울 동작을",role:"의원",terms:5,
+   photo:"https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Na_Kyung-won_2021.jpg/220px-Na_Kyung-won_2021.jpg",
+   partyHistory:[{period:"2022~현재",title:"국민의힘",sub:"5선"},{period:"2019.02~2020.05",title:"자유한국당 원내대표",sub:""}],
+   committees:["외교통일위원회","환경노동위원회"],bills:{proposed:198,passed:61,attendance:90},
+   activities:[{period:"2024.05",title:"한반도 평화협력 특별법 발의",sub:""},{period:"2023.10",title:"여성 경력단절 방지법 추진",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"23억 5천만 원",detail:"부동산 18억, 금융 5억 5천만"},education:"서울대학교 법학과",career:"판사, 5선 의원"},
+  {id:6,name:"안철수",gender:"남",born:"1962.02.26",party:"국민의힘",district:"경기 성남 분당갑",role:"의원",terms:4,
+   photo:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Ahn_Cheol-soo_%28portrait%2C_2021%29.jpg/220px-Ahn_Cheol-soo_%28portrait%2C_2021%29.jpg",
+   partyHistory:[{period:"2023.02~현재",title:"국민의힘",sub:""},{period:"2020.02~2023.01",title:"국민의당 대표",sub:""},{period:"2012~2020",title:"무소속/바른미래당 등",sub:""}],
+   committees:["과학기술정보방송통신위원회"],bills:{proposed:134,passed:38,attendance:88},
+   activities:[{period:"2024.06",title:"AI 기본법 제정 추진",sub:""},{period:"2023.11",title:"바이오헬스 진흥 특별법 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"376억 원",detail:"안랩 주식 등 포함"},education:"서울대학교 의학박사, 펜실베이니아대 MBA",career:"의사, 소프트웨어 CEO, 4선 의원"},
+  {id:7,name:"조국",gender:"남",born:"1965.02.09",party:"조국혁신당",district:"비례대표",role:"당 대표",terms:1,
+   photo:"https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Cho_Kuk_2023.jpg/220px-Cho_Kuk_2023.jpg",
+   partyHistory:[{period:"2024.02~현재",title:"조국혁신당 창당·대표",sub:""},{period:"2019.09~2019.10",title:"법무부장관",sub:"제64대"},{period:"2017.05~2019.07",title:"청와대 민정수석",sub:""}],
+   committees:["법제사법위원회"],bills:{proposed:47,passed:8,attendance:95},
+   activities:[{period:"2024.07",title:"검사 탄핵 법안 발의",sub:""},{period:"2024.05",title:"교섭단체 등록",sub:""}],
+   criminal:"자녀 입시비리 관련 징역 2년 선고 (2심, 상고 중)",criminalBadge:"warn",
+   assets:{year:2024,total:"7억 3천만 원",detail:"부동산 4억, 금융 3억"},education:"서울대학교 법학과, 법학박사",career:"서울대 법대 교수, 민정수석, 법무부장관"},
+  {id:8,name:"이준석",gender:"남",born:"1985.03.31",party:"개혁신당",district:"인천 연수을",role:"당 대표",terms:1,
+   photo:"https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Lee_Junseok_2023.jpg/220px-Lee_Junseok_2023.jpg",
+   partyHistory:[{period:"2024.02~현재",title:"개혁신당 창당·대표",sub:""},{period:"2021.06~2022.08",title:"국민의힘 대표",sub:"최연소"}],
+   committees:["국토교통위원회"],bills:{proposed:31,passed:5,attendance:93},
+   activities:[{period:"2024.07",title:"선거제도 개혁 법안 발의",sub:""},{period:"2024.05",title:"개혁신당 원내 진입",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"3억 1천만 원",detail:"금융자산 위주"},education:"하버드대학교 경제학, 컴퓨터과학",career:"스타트업 창업, 국민의힘 대표"},
+  {id:9,name:"황우여",gender:"남",born:"1947.09.30",party:"국민의힘",district:"비례대표",role:"비대위원장",terms:7,photo:"",
+   partyHistory:[{period:"2024.04~현재",title:"국민의힘 비상대책위원장",sub:""},{period:"2015.02~2016.01",title:"사회부총리 겸 교육부장관",sub:""}],
+   committees:["운영위원회"],bills:{proposed:290,passed:98,attendance:85},
+   activities:[{period:"2024.05",title:"비대위 체제 출범",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"16억 원",detail:"부동산 12억, 금융 4억"},education:"서울대학교 법과대학",career:"7선 의원, 장관"},
+  {id:10,name:"강성희",gender:"여",born:"1980.06.15",party:"진보당",district:"전북 전주완산갑",role:"의원",terms:1,photo:"",
+   partyHistory:[{period:"2024~현재",title:"진보당",sub:"1선"}],
+   committees:["환경노동위원회","보건복지위원회"],bills:{proposed:22,passed:3,attendance:97},
+   activities:[{period:"2024.06",title:"최저임금 1만 5천 원 인상법 발의",sub:""},{period:"2024.05",title:"노동조합법 개정안 추진",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"8천만 원",detail:"금융자산"},education:"전북대학교 사회학과",career:"노동운동가, 1선 의원"},
+  {id:11,name:"김민석",gender:"남",born:"1968.11.09",party:"더불어민주당",district:"서울 영등포갑",role:"정책위의장",terms:4,photo:"",
+   partyHistory:[{period:"2024.04~현재",title:"더불어민주당 정책위의장",sub:""},{period:"2020~현재",title:"더불어민주당",sub:"4선"}],
+   committees:["기획재정위원회"],bills:{proposed:97,passed:24,attendance:91},
+   activities:[{period:"2024.06",title:"금투세 유예 당론 논의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"9억 2천만 원",detail:"부동산 6억, 금융 3억 2천만"},education:"서울대학교 법학과",career:"변호사, 4선 의원"},
+  {id:12,name:"전현희",gender:"여",born:"1968.06.25",party:"더불어민주당",district:"서울 강남을",role:"의원",terms:3,photo:"",
+   partyHistory:[{period:"2024~현재",title:"더불어민주당",sub:"3선"},{period:"2021.08~2023.07",title:"국민권익위원장",sub:""}],
+   committees:["보건복지위원회"],bills:{proposed:74,passed:18,attendance:89},
+   activities:[{period:"2024.05",title:"의료기관 투명성 강화법 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"14억 원",detail:"부동산 11억, 금융 3억"},education:"이화여자대학교 법학과",career:"변호사, 3선 의원"},
+  {id:13,name:"김기현",gender:"남",born:"1959.11.10",party:"국민의힘",district:"울산 남을",role:"의원",terms:5,photo:"",
+   partyHistory:[{period:"2023.03~2024.02",title:"국민의힘 대표",sub:""},{period:"2012~현재",title:"국민의힘",sub:"5선"}],
+   committees:["국토교통위원회"],bills:{proposed:187,passed:52,attendance:87},
+   activities:[{period:"2024.03",title:"부동산 규제완화 법안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"19억 원",detail:"부동산 14억, 금융 5억"},education:"서울대학교 법학과",career:"울산시장, 5선 의원"},
+  {id:14,name:"권성동",gender:"남",born:"1963.12.08",party:"국민의힘",district:"강원 강릉",role:"의원",terms:5,photo:"",
+   partyHistory:[{period:"2012~현재",title:"국민의힘",sub:"5선"},{period:"2022.07~2022.09",title:"원내대표",sub:""}],
+   committees:["법제사법위원회"],bills:{proposed:162,passed:41,attendance:89},
+   activities:[{period:"2024.05",title:"형사소송법 개정안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"13억 원",detail:"부동산 9억, 금융 4억"},education:"서울대학교 법학과",career:"검사, 5선 의원"},
+  {id:15,name:"주호영",gender:"남",born:"1957.07.27",party:"국민의힘",district:"대구 수성갑",role:"의원",terms:6,photo:"",
+   partyHistory:[{period:"2000~현재",title:"국민의힘",sub:"6선"},{period:"2021.06~2022.07",title:"원내대표",sub:""}],
+   committees:["운영위원회"],bills:{proposed:240,passed:78,attendance:84},
+   activities:[{period:"2024.04",title:"국회 운영위원장",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"21억 원",detail:"부동산 15억, 금융 6억"},education:"서울대학교 법학과",career:"6선 의원, 원내대표"},
+  {id:16,name:"홍익표",gender:"남",born:"1968.04.17",party:"더불어민주당",district:"서울 중성동갑",role:"의원",terms:4,photo:"",
+   partyHistory:[{period:"2022.08~2024.04",title:"더불어민주당 원내대표",sub:""}],
+   committees:["외교통일위원회"],bills:{proposed:110,passed:31,attendance:90},
+   activities:[{period:"2024.05",title:"남북교류협력법 개정안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"7억 원",detail:"부동산 5억, 금융 2억"},education:"고려대학교 정치외교학과",career:"4선 의원"},
+  {id:17,name:"서영교",gender:"여",born:"1968.01.01",party:"더불어민주당",district:"서울 중랑갑",role:"의원",terms:4,photo:"",
+   partyHistory:[{period:"2012~현재",title:"더불어민주당",sub:"4선"}],
+   committees:["행정안전위원회"],bills:{proposed:88,passed:20,attendance:93},
+   activities:[{period:"2024.06",title:"지방자치단체 지원 강화법 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"6억 5천만 원",detail:"부동산 5억, 금융 1억 5천만"},education:"중앙대학교 법학과",career:"4선 의원"},
+  {id:18,name:"황운하",gender:"남",born:"1963.06.05",party:"조국혁신당",district:"대전 중구",role:"원내대표",terms:2,photo:"",
+   partyHistory:[{period:"2024.02~현재",title:"조국혁신당",sub:""},{period:"2020~2024",title:"더불어민주당",sub:""}],
+   committees:["법제사법위원회"],bills:{proposed:38,passed:7,attendance:94},
+   activities:[{period:"2024.06",title:"검찰 수사권 박탈 법안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"5억 원",detail:"부동산 3억, 금융 2억"},education:"중앙대학교 법학과",career:"경찰관, 2선 의원"},
+  {id:19,name:"천하람",gender:"남",born:"1990.07.25",party:"개혁신당",district:"전남 순천광양곡성구례갑",role:"원내대표",terms:1,photo:"",
+   partyHistory:[{period:"2024~현재",title:"개혁신당",sub:""}],
+   committees:["국토교통위원회"],bills:{proposed:15,passed:2,attendance:96},
+   activities:[{period:"2024.05",title:"청년 정치 참여 확대 법안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"1억 5천만 원",detail:"금융자산"},education:"서울대학교 법학과",career:"변호사, 1선 의원"},
+  {id:20,name:"양향자",gender:"여",born:"1966.08.22",party:"무소속",district:"광주 서구을",role:"의원",terms:2,photo:"",
+   partyHistory:[{period:"2024~현재",title:"무소속",sub:""},{period:"2021~2024",title:"한국의희망 창당·해산",sub:""},{period:"2020~2021",title:"더불어민주당",sub:""}],
+   committees:["과학기술정보방송통신위원회"],bills:{proposed:52,passed:11,attendance:92},
+   activities:[{period:"2024.04",title:"반도체 특별법 개정안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"6억 원",detail:"부동산 4억, 금융 2억"},education:"조선대학교 컴퓨터공학과",career:"삼성전자 임원, 2선 의원"},
+  {id:21,name:"민형배",gender:"남",born:"1967.03.17",party:"무소속",district:"광주 광산을",role:"의원",terms:2,photo:"",
+   partyHistory:[{period:"2023~현재",title:"무소속",sub:""},{period:"2020~2023",title:"더불어민주당",sub:""}],
+   committees:["교육위원회"],bills:{proposed:41,passed:9,attendance:93},
+   activities:[{period:"2024.05",title:"교육 불평등 해소 법안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"4억 8천만 원",detail:"부동산 3억, 금융 1억 8천만"},education:"전남대학교 사회학과",career:"광산구청장, 2선 의원"},
+  {id:22,name:"조해진",gender:"남",born:"1962.05.03",party:"국민의힘",district:"경남 밀양의령함안창녕",role:"의원",terms:4,photo:"",
+   partyHistory:[{period:"2008~현재",title:"국민의힘",sub:"4선"}],
+   committees:["과학기술정보방송통신위원회"],bills:{proposed:115,passed:30,attendance:90},
+   activities:[{period:"2024.06",title:"미디어 공정성 법안 추진",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"10억 원",detail:"부동산 7억, 금융 3억"},education:"서울대학교 경제학과",career:"4선 의원"},
+  {id:23,name:"박성민",gender:"남",born:"1984.07.01",party:"국민의힘",district:"울산 중구",role:"의원",terms:2,photo:"",
+   partyHistory:[{period:"2020~현재",title:"국민의힘",sub:"2선"}],
+   committees:["교육위원회"],bills:{proposed:44,passed:10,attendance:94},
+   activities:[{period:"2024.05",title:"청년 주거지원 법안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"2억 8천만 원",detail:"금융자산"},education:"울산대학교",career:"2선 의원"},
+  {id:24,name:"김선민",gender:"여",born:"1975.03.14",party:"조국혁신당",district:"비례대표",role:"의원",terms:1,photo:"",
+   partyHistory:[{period:"2024~현재",title:"조국혁신당",sub:"1선"}],
+   committees:["보건복지위원회"],bills:{proposed:18,passed:2,attendance:98},
+   activities:[{period:"2024.06",title:"의대증원 반대 토론회 주최",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"3억 2천만 원",detail:"금융자산"},education:"연세대학교 의학과",career:"의사, 1선 의원"},
+  {id:25,name:"이철규",gender:"남",born:"1963.11.13",party:"국민의힘",district:"강원 동해삼척",role:"원내수석부대표",terms:3,photo:"",
+   partyHistory:[{period:"2016~현재",title:"국민의힘",sub:"3선"}],
+   committees:["행정안전위원회"],bills:{proposed:78,passed:19,attendance:91},
+   activities:[{period:"2024.05",title:"지방소멸 대응 특별법 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"8억 원",detail:"부동산 6억, 금융 2억"},education:"강원대학교 법학과",career:"3선 의원"},
+  {id:26,name:"김상희",gender:"여",born:"1958.12.10",party:"더불어민주당",district:"경기 부천소사",role:"의원",terms:5,photo:"",
+   partyHistory:[{period:"2004~현재",title:"더불어민주당",sub:"5선"},{period:"2020.07~2022.07",title:"국회부의장",sub:""}],
+   committees:["여성가족위원회"],bills:{proposed:155,passed:48,attendance:88},
+   activities:[{period:"2024.04",title:"여성폭력방지기본법 개정안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"11억 원",detail:"부동산 8억, 금융 3억"},education:"이화여자대학교 사회학과",career:"5선 의원, 국회부의장"},
+  {id:27,name:"김용민",gender:"남",born:"1973.08.22",party:"더불어민주당",district:"경기 남양주갑",role:"의원",terms:2,photo:"",
+   partyHistory:[{period:"2020~현재",title:"더불어민주당",sub:"2선"}],
+   committees:["법제사법위원회"],bills:{proposed:63,passed:14,attendance:96},
+   activities:[{period:"2024.05",title:"검찰개혁 법안 연속 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"5억 1천만 원",detail:"부동산 4억, 금융 1억 1천만"},education:"한국외국어대학교 법학과",career:"변호사, 2선 의원"},
+  {id:28,name:"이탄희",gender:"남",born:"1973.04.12",party:"더불어민주당",district:"경기 용인정",role:"의원",terms:2,photo:"",
+   partyHistory:[{period:"2020~현재",title:"더불어민주당",sub:"2선"}],
+   committees:["법제사법위원회"],bills:{proposed:56,passed:12,attendance:95},
+   activities:[{period:"2024.06",title:"판사 출신 사법개혁 법안 발의",sub:""}],
+   criminal:"없음",criminalBadge:"ok",assets:{year:2024,total:"4억 3천만 원",detail:"금융자산 위주"},education:"서울대학교 법학과",career:"판사, 2선 의원"},
+];
+
+// 국회의장 / 부의장 (의석 외 별도 표기)
+// 제22대 국회 전반기 의장단
+// 우원식(의장), 이학영(민주당 부의장), 주호영(국민의힘 부의장)
+// ※ 정진석은 21대 부의장 — 2024.04 대통령비서실장 임명으로 의원직 사퇴
+const PRESIDING = [
+  {name:"이학영", party:"더불어민주당", role:"부의장"},
+  {name:"우원식", party:"더불어민주당", role:"국회의장"},
+  {name:"주호영", party:"국민의힘",     role:"부의장"},
+];
+
+/* 좌석 배치: 석수 내림차순 정당, 세로(column-first) 채움
+   더불어민주당(174) | 국민의힘(108) | 조국혁신당(12) | 개혁신당(3) | 무소속(2) | 진보당(1) */
+const SEAT_PARTY_ORDER = ["더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "조국혁신당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "조국혁신당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "개혁신당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "개혁신당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "개혁신당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "무소속", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "무소속", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "더불어민주당", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "국민의힘", "조국혁신당", "진보당"];
+
+// 좌석 매핑은 API 로드 후 동적으로 생성 (buildSeatMapping 참조)
+let MEMBER_SEAT = {};
+let SEAT_TO_MEMBER = {};
+Object.entries(MEMBER_SEAT).forEach(function(e){ SEAT_TO_MEMBER[e[1]] = parseInt(e[0]); });
+
+const PARTY_COLOR = {
+  '더불어민주당':'#3b82f6',
+  '국민의힘':    '#ef4444',
+  '조국혁신당':  '#2dd4bf',
+  '개혁신당':    '#fb923c',
+  '정의당':      '#fbbf24',
+  '진보당':      '#a78bfa',
+  '무소속':      '#94a3b8',
+  '빈자리':      '#1a1c2a',
+};
+const PARTY_SEATS = {
+  '더불어민주당':174,'국민의힘':108,'조국혁신당':12,'개혁신당':3,'무소속':2,'진보당':1
+};
+
+const PS = {
+  '더불어민주당':{bg:'rgba(0,90,200,.18)',c:'#60a5fa',b:'rgba(96,165,250,.3)'},
+  '국민의힘':    {bg:'rgba(200,20,30,.14)',c:'#f87171',b:'rgba(248,113,113,.3)'},
+  '조국혁신당':  {bg:'rgba(0,160,150,.15)',c:'#2dd4bf',b:'rgba(45,212,191,.3)'},
+  '개혁신당':    {bg:'rgba(249,115,22,.14)',c:'#fb923c',b:'rgba(251,146,60,.3)'},
+  '정의당':      {bg:'rgba(245,158,11,.14)',c:'#fbbf24',b:'rgba(251,191,36,.3)'},
+  '진보당':      {bg:'rgba(139,92,246,.14)',c:'#a78bfa',b:'rgba(167,139,250,.3)'},
+  '무소속':      {bg:'rgba(148,163,184,.1)',c:'#94a3b8',b:'rgba(148,163,184,.25)'},
+};
+const DEF_P = {bg:'rgba(99,102,241,.12)',c:'#818cf8',b:'rgba(129,140,248,.28)'};
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+const API_BASE = 'https://ninek1-backend.onrender.com';
+let votes={}, myVotes={};
+let activeSort='name', activeParty='전체', searchQuery='';
+let currentMember=null, MEMBERS_API=null, currentView='map';
+
+/* ════════════════════════════════════════
+   STORAGE — localStorage (내 투표 기록용)
+════════════════════════════════════════ */
+function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
+function lsSet(k,v){ try{localStorage.setItem(k,v);}catch(e){} }
+function lsDel(k){ try{localStorage.removeItem(k);}catch(e){} }
+
+/* ════════════════════════════════════════
+   API
+════════════════════════════════════════ */
+async function fetchMembersFromAPI(){
+  try{
+    var r=await fetch(API_BASE+'/api/members',{signal:AbortSignal.timeout(30000)});
+    if(!r.ok) throw new Error('');
+    var data=await r.json();
+    if(!Array.isArray(data)||!data.length) throw new Error('');
+    MEMBERS_API=data.map(function(a,i){
+      var ex=MEMBERS.find(function(m){return m.name===a.name;})||{};
+      return {id:ex.id||(1000+i),monaCode:a.monaCode,name:a.name,
+        born:(a.born||'').replace(/-/g,'.')||ex.born||'',
+        gender:a.gender||ex.gender||'남',party:a.party||ex.party,
+        district:a.district||ex.district,role:(a.role&&a.role!=='위원')?a.role:(ex.role||'의원'),
+        terms:a.terms||ex.terms||1,photo:a.photoUrl||ex.photo||'',
+        committees:a.committees?a.committees.split(',').map(function(c){return c.trim();}).filter(Boolean):(ex.committees||[]),
+        email:a.email||ex.email||null,
+        homepage:a.homepage||ex.homepage||null,
+        tel:a.tel||ex.tel||null,
+        staff:a.staff||null,
+        secretary:a.secretary||null,
+        secretary2:a.secretary2||null,
+        careerRaw:a.careerRaw||ex.careerRaw||'',
+        partyHistory:(a.partyHistory&&a.partyHistory.length)
+          ? a.partyHistory.map(function(p){return{period:p.era,title:p.party,sub:''};})
+          : (ex.partyHistory||[]),
+        bills:ex.bills||{proposed:0,passed:0,attendance:'-'},
+        activities:ex.activities||[],criminal:ex.criminal||'정보 없음',
+        criminalBadge:ex.criminalBadge||'ok',
+        assets:ex.assets||{year:2024,total:'정보 없음',detail:''},
+        education:ex.education||'',career:ex.career||''};
+    });
+    buildSeatMapping(MEMBERS_API);
+    return true;
+  }catch(e){return false;}
+}
+function getMembers(){ return MEMBERS_API||MEMBERS; }
+
+/* ════════════════════════════════════════
+   동적 좌석 매핑 — API 로드 후 정당별 균등 배분
+════════════════════════════════════════ */
+function buildSeatMapping(members) {
+  if (!members || !members.length) return;
+  var ROWS=[{r:165,n:18},{r:195,n:22},{r:225,n:26},{r:255,n:28},{r:285,n:30},
+            {r:315,n:32},{r:345,n:34},{r:375,n:36},{r:405,n:36},{r:435,n:38}];
+  var seatsInfo=[], idx=0;
+  ROWS.forEach(function(row,rowI){
+    for(var col=0;col<row.n;col++){
+      seatsInfo.push({idx:idx++, norm:col/(row.n-1||1), rowI:rowI});
+    }
+  });
+  var sortedByCol=seatsInfo.slice().sort(function(a,b){
+    return (Math.round(a.norm*100)-Math.round(b.norm*100))||(a.rowI-b.rowI);
+  });
+  var rankToOrig={};
+  sortedByCol.forEach(function(s,rank){ rankToOrig[rank]=s.idx; });
+
+  // 정당 석수 내림차순 정렬
+  var partyCounts={};
+  members.forEach(function(m){ partyCounts[m.party]=(partyCounts[m.party]||0)+1; });
+  var partyOrder=Object.keys(partyCounts).sort(function(a,b){ return partyCounts[b]-partyCounts[a]; });
+
+  // 각 정당 rank 범위
+  var partyRanges={}, cur=0;
+  partyOrder.forEach(function(p){
+    partyRanges[p]={start:cur, end:cur+partyCounts[p]-1};
+    cur+=partyCounts[p];
+  });
+
+  // 먼저 전체 300석을 빈자리로 초기화
+  for(var i=0;i<300;i++) SEAT_PARTY_ORDER[i]='빈자리';
+
+  // column-first 방식으로 정당 배치
+  var newOrder=[];
+  partyOrder.forEach(function(p){ for(var i=0;i<partyCounts[p];i++) newOrder.push(p); });
+  for(var rank=0;rank<Math.min(newOrder.length,300);rank++){
+    var origIdx=rankToOrig[rank];
+    if(origIdx!==undefined) SEAT_PARTY_ORDER[origIdx]=newOrder[rank];
+  }
+
+  // 의원 → 좌석 매핑 (정당 구간 안에서 균등 배치)
+  MEMBER_SEAT={}; SEAT_TO_MEMBER={};
+  var partyMembers={};
+  partyOrder.forEach(function(p){ partyMembers[p]=[]; });
+  members.forEach(function(m){ if(partyMembers[m.party]) partyMembers[m.party].push(m.id); });
+
+  partyOrder.forEach(function(p){
+    var range=partyRanges[p];
+    var totalSeats=range.end-range.start+1;
+    var mids=partyMembers[p];
+    if(!mids.length) return;
+    var step=Math.max(1,Math.floor(totalSeats/mids.length));
+    mids.forEach(function(mid,i){
+      var seatRank=range.start+Math.min(i*step+Math.floor(step/2), totalSeats-1);
+      var origIdx=rankToOrig[seatRank];
+      if(origIdx!==undefined){ MEMBER_SEAT[mid]=origIdx; SEAT_TO_MEMBER[origIdx]=mid; }
+    });
+  });
+
+  // 범례 업데이트
+  var PARTY_SEATS_NEW={};
+  partyOrder.forEach(function(p){ PARTY_SEATS_NEW[p]=partyCounts[p]; });
+  Object.assign(PARTY_SEATS, PARTY_SEATS_NEW);
+  console.log('좌석 매핑 완료:', Object.keys(MEMBER_SEAT).length+'명 / '+members.length+'명 배치');
+}
+
+/* ════════════════════════════════════════
+   VOTES — Supabase 기반 공유 투표
+════════════════════════════════════════ */
+async function loadAll(){
+  // 내 투표 기록은 localStorage에서
+  var members=getMembers();
+  members.forEach(function(m){
+    votes[m.id]={likes:0,dislikes:0};
+    var mv=lsGet('myvote:'+m.id);
+    if(mv) myVotes[m.id]=mv;
+  });
+  // 전체 투표 수는 서버에서 한 번에
+  try{
+    var r=await fetch(API_BASE+'/api/votes',{signal:AbortSignal.timeout(5000)});
+    if(r.ok){
+      var data=await r.json();
+      data.forEach(function(v){
+        votes[v.member_id]={likes:v.likes||0,dislikes:v.dislikes||0};
+      });
+    }
+  }catch(e){ console.warn('votes load fail:', e.message); }
+}
+
+async function saveVote(id,v){
+  // 서버에 저장
+  try{
+    await fetch(API_BASE+'/api/votes/'+id,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({likes:v.likes,dislikes:v.dislikes}),
+      signal:AbortSignal.timeout(5000),
+    });
+  }catch(e){ console.warn('vote save fail:', e.message); }
+}
+
+async function saveMyVote(id,t){
+  // 내 선택은 localStorage에만
+  if(t===null) lsDel('myvote:'+id);
+  else         lsSet('myvote:'+id, t);
+}
+
+/* ════════════════════════════════════════
+   VOTE TOGGLE
+════════════════════════════════════════ */
+async function applyVote(id,type){
+  var prev=myVotes[id];
+  var v=Object.assign({},votes[id]||{likes:0,dislikes:0});
+  if(prev==='like')    v.likes   =Math.max(0,v.likes-1);
+  if(prev==='dislike') v.dislikes=Math.max(0,v.dislikes-1);
+  if(prev===type){delete myVotes[id];await saveMyVote(id,null);}
+  else{if(type==='like')v.likes++;else v.dislikes++;myVotes[id]=type;await saveMyVote(id,type);}
+  votes[id]=v;await saveVote(id,v);
+}
+
+/* ════════════════════════════════════════
+   SEAT MAP
+════════════════════════════════════════ */
+var SEAT_POSITIONS=null;
+
+function generateSeats(){
+  if(SEAT_POSITIONS) return SEAT_POSITIONS;
+  var CX=450,CY=520;
+  var START=205*Math.PI/180, END=335*Math.PI/180;
+  var ROWS=[{r:165,n:18},{r:195,n:22},{r:225,n:26},{r:255,n:28},
+            {r:285,n:30},{r:315,n:32},{r:345,n:34},{r:375,n:36},
+            {r:405,n:36},{r:435,n:38}];
+  SEAT_POSITIONS=[];
+  ROWS.forEach(function(row){
+    for(var i=0;i<row.n;i++){
+      var ang=START+(END-START)*(i/(row.n-1));
+      SEAT_POSITIONS.push({
+        x:CX+row.r*Math.cos(ang),
+        y:CY+row.r*Math.sin(ang)
+      });
+    }
+  });
+  return SEAT_POSITIONS;
+}
+
+function renderMap(){
+  var seats=generateSeats();
+  var svg=document.getElementById('seat-svg');
+
+  var html='';
+
+  // 배경 + 단상 영역
+  html+='<rect x="0" y="0" width="900" height="630" fill="#0a0c18"/>';
+  // 연단 플랫폼 (의장석 + 부의장석)
+  // 의장단 플랫폼
+  // rect: y=490 ~ y=605 (height=115)
+  html+='<rect x="250" y="490" width="400" height="115" rx="12" fill="#131a2e" stroke="#1e3056" stroke-width="1.5"/>';
+
+  var officers=[
+    {x:330,party:"더불어민주당",role:"부의장",name:"이학영",r:22},
+    {x:450,party:"더불어민주당",role:"국회의장",name:"우원식",r:30},
+    {x:570,party:"국민의힘",    role:"부의장",name:"주호영",r:22},
+  ];
+  // header label inside rect
+  html+="<text x='450' y='508' text-anchor='middle' font-family='Noto Sans KR' font-size='10' fill='#3a4a6a'>— 의장단 —</text>";
+  officers.forEach(function(o){
+    var col=PARTY_COLOR[o.party]||"#666";
+    var isChair=o.role==="국회의장";
+    var cy=isChair?545:547;
+    // 이름으로 의원 ID 찾기
+    var member=getMembers().find(function(m){
+      return m.name===o.name || (o.aliases&&o.aliases.indexOf(m.name)>=0);
+    });
+    var memberId=member?member.id:null;
+    var cursor=memberId?'cursor:pointer':'';
+    html+="<circle cx='"+o.x+"' cy='"+cy+"' r='"+o.r+"' fill='"+col+"' opacity='0.92' stroke='#fff' stroke-width='"+(isChair?"2":"1")+"' stroke-opacity='0.3' style='"+cursor+"' "+(memberId?"data-officer='"+memberId+"'":"")+"/>";
+    html+="<text x='"+o.x+"' y='"+(cy+5)+"' text-anchor='middle' font-family='Noto Sans KR' font-size='"+(isChair?"13":"11")+"' fill='#fff' font-weight='700' style='"+cursor+"' "+(memberId?"data-officer='"+memberId+"'":"")+">"+o.name+"</text>";
+    html+="<text x='"+o.x+"' y='"+(cy+o.r+16)+"' text-anchor='middle' font-family='Noto Sans KR' font-size='10' fill='#7b9fff'>"+o.role+"</text>";
+  });
+
+  // 방위 레이블
+  html+='<text x="450" y="118" text-anchor="middle" font-family="Noto Sans KR" font-size="9" fill="#2a3548">▲ 정면</text>';
+
+  // 300개 의석
+  seats.forEach(function(pos,i){
+    var party=SEAT_PARTY_ORDER[i];
+    var memberId=SEAT_TO_MEMBER[i];
+    var col=PARTY_COLOR[party]||'#555';
+    var hasMember=!!memberId;
+    var dimmed=(activeParty!=='전체' && party!==activeParty);
+    var opacity=dimmed?0.1:1;
+    var r=8;
+    var stroke=hasMember?('stroke="#fff" stroke-width="1.5" stroke-opacity="0.35"'):'';
+    html+='<circle cx="'+pos.x.toFixed(1)+'" cy="'+pos.y.toFixed(1)+'" r="'+r
+      +'" fill="'+col+'" opacity="'+opacity+'" data-idx="'+i+'" '
+      +(hasMember?'style="cursor:pointer"':'')
+      +' '+stroke+'/>';
+  });
+
+  svg.innerHTML=html;
+
+  // 이벤트 위임
+  svg.onmousemove=function(e){
+    if(e.target.dataset&&e.target.dataset.officer!==undefined){
+      showOfficerTooltip(e,parseInt(e.target.dataset.officer));
+    } else if(e.target.dataset&&e.target.dataset.idx!==undefined){
+      showSeatTooltip(e,parseInt(e.target.dataset.idx));
+    } else { hideSeatTooltip(); }
+  };
+  svg.onmouseleave=hideSeatTooltip;
+  svg.onclick=function(e){
+    if(e.target.dataset&&e.target.dataset.officer!==undefined){
+      goDetail(parseInt(e.target.dataset.officer));
+    } else if(e.target.dataset&&e.target.dataset.idx!==undefined){
+      seatClick(parseInt(e.target.dataset.idx));
+    }
+  };
+
+  // 범례 업데이트
+  renderMapLegend();
+}
+
+function updateMapFilter(){
+  var circles=document.querySelectorAll('#seat-svg circle[data-idx]');
+  circles.forEach(function(c){
+    var idx=parseInt(c.dataset.idx);
+    var party=SEAT_PARTY_ORDER[idx];
+    c.style.opacity=(activeParty!=='전체'&&party!==activeParty)?'0.1':'1';
+  });
+}
+
+function renderMapLegend(){
+  var order=Object.keys(PARTY_SEATS).filter(function(p){return p!=='빈자리'&&p!=='무소속';}).sort(function(a,b){return PARTY_SEATS[b]-PARTY_SEATS[a];});
+  if(PARTY_SEATS['무소속']) order.push('무소속');
+  var el=document.getElementById('map-legend');
+  el.style.display='flex';
+  el.innerHTML=order.map(function(p){
+    var col=PARTY_COLOR[p]||'#666';
+    var n=PARTY_SEATS[p]||0;
+    return '<div class="legend-item">'
+      +'<div class="legend-dot" style="background:'+col+'"></div>'
+      +'<span>'+p+' <span style="color:var(--muted);font-family:\'JetBrains Mono\',monospace">'+n+'석</span></span>'
+      +'</div>';
+  }).join('');
+}
+
+function showSeatTooltip(e,idx){
+  var party=SEAT_PARTY_ORDER[idx];
+  var memberId=SEAT_TO_MEMBER[idx];
+  var member=memberId?getMembers().find(function(m){return m.id===memberId;}):null;
+  var col=PARTY_COLOR[party]||'#666';
+  var tip=document.getElementById('seat-tooltip');
+  if(party==='빈자리'){ return; }
+  var html='<span style="color:'+col+';margin-right:4px">●</span>';
+  if(member){
+    html+='<strong>'+member.name+'</strong>';
+    html+=' <span style="color:var(--muted2);font-size:.72rem">'+member.district+'</span>';
+    html+=' <span style="color:var(--muted);font-size:.7rem"> · 클릭하면 상세페이지</span>';
+  } else {
+    html+=party+' <span style="color:var(--muted);font-size:.7rem"> · 데이터 준비 중</span>';
+  }
+  tip.innerHTML=html;
+  tip.style.display='block';
+  tip.style.left=(e.clientX+14)+'px';
+  tip.style.top =(e.clientY-12)+'px';
+}
+function hideSeatTooltip(){
+  document.getElementById('seat-tooltip').style.display='none';
+}
+function showOfficerTooltip(e,id){
+  var m=getMembers().find(function(x){return x.id===id;});
+  if(!m) return;
+  var tip=document.getElementById('seat-tooltip');
+  var col=PARTY_COLOR[m.party]||'#666';
+  tip.innerHTML='<span style="color:'+col+';margin-right:4px">●</span>'
+    +'<strong>'+m.name+'</strong>'
+    +' <span style="color:var(--muted2);font-size:.72rem">'+m.role+'</span>'
+    +' <span style="color:var(--muted);font-size:.7rem"> · 클릭하면 상세페이지</span>';
+  tip.style.display='block';
+  tip.style.left=(e.clientX+14)+'px';
+  tip.style.top=(e.clientY-12)+'px';
+}
+function seatClick(idx){
+  if(SEAT_PARTY_ORDER[idx]==='빈자리') return;
+  var memberId=SEAT_TO_MEMBER[idx];
+  if(memberId) goDetail(memberId);
+}
+
+/* ════════════════════════════════════════
+   VIEW TOGGLE
+════════════════════════════════════════ */
+function setView(v){
+  currentView=v;
+  document.getElementById('map-view').style.display =v==='map'?'block':'none';
+  document.getElementById('grid').style.display      =v==='list'?'':'none';
+  document.getElementById('btn-map').classList.toggle('on',  v==='map');
+  document.getElementById('btn-list').classList.toggle('on', v==='list');
+  var sb=document.getElementById('sort-bar');
+  if(sb) sb.style.display=v==='list'?'flex':'none';
+  // 범례는 맵뷰일 때만
+  var lg=document.getElementById('map-legend');
+  if(lg) lg.style.display=v==='map'?'flex':'none';
+  if(v==='map'){ renderMap(); setTimeout(fixNavbar,50); }
+  if(v==='list') renderGrid();
+}
+
+/* ════════════════════════════════════════
+   ROUTING
+════════════════════════════════════════ */
+function goList(){
+  history.pushState(null,'',location.pathname);
+  document.getElementById('page-list').style.display='block';
+  document.getElementById('page-detail').style.display='none';
+  currentMember=null;
+  document.getElementById('map-view').style.display =currentView==='map'?'block':'none';
+  document.getElementById('grid').style.display      =currentView==='list'?'':'none';
+  if(currentView==='map') renderMap(); else renderGrid();
+}
+function goDetail(id){
+  var m=getMembers().find(function(x){return x.id===id;});
+  if(!m) return;
+  currentMember=m;
+  history.pushState({id:id},'','?id='+id);
+  document.getElementById('page-list').style.display='none';
+  document.getElementById('page-detail').style.display='block';
+  hideSeatTooltip();
+  renderDetail(m);
+  // 전과기록과 재산공개 정보 비동기 로드
+  if(m.monaCode) fetchCriminalAndAssets(m.monaCode, id);
+  window.scrollTo(0,0);
+}
+function routeFromURL(){
+  var id=parseInt(new URLSearchParams(location.search).get('id'));
+  if(id){
+    var m=getMembers().find(function(x){return x.id===id;});
+    if(m){currentMember=m;
+      document.getElementById('page-list').style.display='none';
+      document.getElementById('page-detail').style.display='block';
+      renderDetail(m);window.scrollTo(0,0);return;}
+  }
+  document.getElementById('page-list').style.display='block';
+  document.getElementById('page-detail').style.display='none';
+}
+window.addEventListener('popstate',routeFromURL);
+
+/* ════════════════════════════════════════
+   SEARCH
+════════════════════════════════════════ */
+function onSearch(val){
+  searchQuery=val;
+  document.getElementById('search-clear').style.display=val?'block':'none';
+  if(val && currentView!=='list') setView('list');
+  else renderGrid();
+}
+function clearSearch(){
+  searchQuery='';
+  document.getElementById('search-input').value='';
+  document.getElementById('search-clear').style.display='none';
+  renderGrid();
+}
+
+/* ════════════════════════════════════════
+   LIST GRID
+════════════════════════════════════════ */
+function getSorted(){
+  var q=searchQuery.trim();
+  var list=getMembers().filter(function(m){
+    if(activeParty!=='전체'&&m.party!==activeParty) return false;
+    if(!q) return true;
+    return m.name.includes(q)||m.party.includes(q)||m.district.includes(q)||m.role.includes(q);
+  });
+  return list.sort(function(a,b){
+    var va=votes[a.id]||{likes:0,dislikes:0},vb=votes[b.id]||{likes:0,dislikes:0};
+    if(activeSort==='name')  return a.name.localeCompare(b.name,'ko');
+    if(activeSort==='party'){
+      // 무소속은 항상 맨 뒤
+      var aInd=a.party==='무소속', bInd=b.party==='무소속';
+      if(aInd!==bInd) return aInd?1:-1;
+      // 정당 석수 기준 정렬
+      var pa=PARTY_SEATS[a.party]||0, pb=PARTY_SEATS[b.party]||0;
+      if(pb!==pa) return pb-pa;
+      return a.name.localeCompare(b.name,'ko');
+    }
+    if(activeSort==='terms') return b.terms-a.terms;
+    if(activeSort==='ratio'){
+      // 순호감도 = 호감 - 비호감 (많을수록 앞, 적을수록 뒤)
+      var sa=va.likes-va.dislikes;
+      var sb=vb.likes-vb.dislikes;
+      if(sb!==sa) return sb-sa;
+      // 동점이면 호감 수 많은 순
+      return vb.likes-va.likes;
+    }
+    return 0;
+  });
+}
+
+function pPill(party){
+  var s=PS[party]||DEF_P;
+  return '<span class="party-pill" style="background:'+s.bg+';color:'+s.c+';border:1px solid '+s.b+'">'+party+'</span>';
+}
+
+function renderGrid(){
+  var grid=document.getElementById('grid');
+  var sorted=getSorted();
+  if(!sorted.length){
+    grid.innerHTML='<div class="no-results">'+(searchQuery?'"'+searchQuery+'" 검색 결과가 없습니다':'조건에 맞는 의원이 없습니다')+'</div>';
+    return;
+  }
+  grid.innerHTML=sorted.map(function(m){
+    var v=votes[m.id]||{likes:0,dislikes:0},myV=myVotes[m.id],total=v.likes+v.dislikes;
+    var photoEl=m.photo?'<img src="'+m.photo+'" alt="'+m.name+'" onerror="this.parentElement.innerHTML=\'👤\'">':'👤';
+    return '<div class="m-card" onclick="goDetail('+m.id+')">'
+      +'<div class="m-card-header">'
+        +'<div class="m-avatar">'+photoEl+'</div>'
+        +'<div class="m-info">'
+          +'<div class="m-name">'+m.name+'</div>'
+          +''
+          +'<div class="m-district">'+m.district+'</div>'
+          +pPill(m.party)
+        +'</div>'
+        +'<div class="m-terms">'+m.terms+'선</div>'
+      +'</div>'
+      +'<div class="m-vote-row" onclick="event.stopPropagation()">'
+        +'<button class="m-vbtn'+(myV==='like'?' liked':'')+'" onclick="listVote('+m.id+',\'like\')">'
+          +'👍 <span class="vbtn-label">호</span> <span class="vbtn-count">'+v.likes.toLocaleString()+'</span>'+(myV==='like'?'<span class="vbtn-check">✓</span>':'')
+        +'</button>'
+        +'<button class="m-vbtn'+(myV==='dislike'?' disliked':'')+'" onclick="listVote('+m.id+',\'dislike\')">'
+          +'👎 <span class="vbtn-label">불호</span> <span class="vbtn-count">'+v.dislikes.toLocaleString()+'</span>'+(myV==='dislike'?'<span class="vbtn-check">✓</span>':'')
+        +'</button>'
+      +'</div>'
+      +'<div class="m-bottom"><span class="m-total">'+(total>0?total.toLocaleString()+'명 참여':'아직 투표 없음')+'</span></div>'
+    +'</div>';
+  }).join('');
+}
+
+async function listVote(id,type){ await applyVote(id,type); renderGrid(); }
+
+function setSort(s,el){
+  activeSort=s;
+  document.querySelectorAll('.sort-tab').forEach(function(b){b.classList.remove('on');});
+  el.classList.add('on');
+  if(currentView==='list') renderGrid();
+}
+
+function renderFilters(){
+  var parties=['전체'].concat([...new Set(getMembers().map(function(m){return m.party;}))]);
+  parties=parties.filter(function(p){return p!=='빈자리';});
+  // 무소속 맨 뒤로
+  var indIdx=parties.indexOf('무소속');
+  if(indIdx>-1){ parties.splice(indIdx,1); parties.push('무소속'); }
+  document.getElementById('party-filter').innerHTML=parties.map(function(p){
+    var s=p==='전체'?null:(PS[p]||DEF_P);
+    var style=s?'color:'+s.c+';border-color:'+s.b+';background:'+s.bg:'';
+    return '<button class="pf-btn'+(activeParty===p?' on':'')+'" style="'+(activeParty===p&&s?style:'')+'" onclick="setParty(\''+p+'\',this)">'+p+'</button>';
+  }).join('');
+}
+
+function setParty(p,el){
+  activeParty=p;
+  document.querySelectorAll('.pf-btn').forEach(function(b){b.classList.remove('on');b.style='';});
+  el.classList.add('on');
+  if(p!=='전체'){var s=PS[p]||DEF_P;el.style='color:'+s.c+';border-color:'+s.b+';background:'+s.bg;}
+  if(currentView==='map') updateMapFilter();
+  else renderGrid();
+}
+
+/* ════════════════════════════════════════
+   DETAIL
+════════════════════════════════════════ */
+function renderDetail(m){
+  document.getElementById('d-photo').innerHTML=m.photo
+    ?'<img src="'+m.photo+'" alt="'+m.name+'" onerror="this.parentElement.innerHTML=\'👤\'">'
+    :'👤';
+  document.getElementById('d-name').textContent=m.name;
+  var s=PS[m.party]||DEF_P;
+  document.getElementById('d-tags').innerHTML=
+    ''
+    +'<span class="d-party-tag" style="background:'+s.bg+';color:'+s.c+';border:1px solid '+s.b+'">'+m.party+'</span> '
+    +'<span class="d-terms-tag">'+m.terms+'선</span>';
+  updateDetailVoteUI(m.id);
+  document.getElementById('d-meta-grid').innerHTML=
+    '<div class="d-meta-item"><div class="d-meta-label">출생</div><div class="d-meta-value">'+(m.born||'미상')+'</div></div>'
+    +'<div class="d-meta-item"><div class="d-meta-label">성별</div><div class="d-meta-value">'+(m.gender==='남'?'남성':'여성')+'</div></div>'
+    +'<div class="d-meta-item"><div class="d-meta-label">선거구</div><div class="d-meta-value">'+m.district+'</div></div>'
+    +'<div class="d-meta-item"><div class="d-meta-label">당선 횟수</div><div class="d-meta-value">'+m.terms+'선 의원</div></div>'
+    +'<div class="d-meta-item"><div class="d-meta-label">학력</div><div class="d-meta-value">'+(m.education||'미상')+'</div></div>'
+    +'<div class="d-meta-item"><div class="d-meta-label">주요 경력</div><div class="d-meta-value">'+(m.career||'미상')+'</div></div>';
+
+  function tl(arr){
+    return arr.map(function(h,i){
+      return '<div class="tl-item">'
+        +'<div class="tl-line-wrap"><div class="tl-dot'+(i===0?' active':'')+'"></div>'+(i<arr.length-1?'<div class="tl-connector"></div>':'')+'</div>'
+        +'<div class="tl-right"><div class="tl-period">'+h.period+'</div><div class="tl-title">'+h.title+'</div>'+(h.sub?'<div class="tl-sub">'+h.sub+'</div>':'')+'</div>'
+      +'</div>';
+    }).join('');
+  }
+
+  document.getElementById('d-sections').innerHTML=[
+    {t:'정당 이력',h:'<div class="timeline">'+tl(m.partyHistory)+'</div>'},
+    {t:'소속 상임위원회',h:'<div class="tag-list">'+((m.committees||[]).map(function(c){return '<span class="tag committee">'+c+'</span>';}).join('')||'<span class="tag">정보 없음</span>')+'</div>'},
+    {t:'연락처 및 보좌진',h:
+      '<table class="info-table">'
+        +'<tr><td>사무실 전화</td><td>'+(m.tel||'정보 없음')+'</td></tr>'
+        +'<tr><td>이메일</td><td>'+(m.email?'<a href="mailto:'+m.email+'" style="color:var(--accent)">'+m.email+'</a>':'정보 없음')+'</td></tr>'
+        +'<tr><td>보좌관</td><td>'+(m.staff||'정보 없음')+'</td></tr>'
+        +'<tr><td>선임비서관</td><td>'+(m.secretary||'정보 없음')+'</td></tr>'
+        +'<tr><td>비서관</td><td>'+(m.secretary2||'정보 없음')+'</td></tr>'
+      +'</table>'},
+    {t:'임기 내 활동 내역',h:'<div id="d-bills-section"><div class="act-grid" id="d-act-grid">'
+        +'<div class="act-card"><div class="act-card-num" id="d-bill-proposed">—</div><div class="act-card-label">발의 법안</div></div>'
+        +'<div class="act-card"><div class="act-card-num" id="d-bill-passed">—</div><div class="act-card-label">가결 법안</div></div>'
+        +'<div class="act-card"><div class="act-card-num" id="d-bill-expired">—</div><div class="act-card-label">폐기 법안</div></div>'
+        +'<div class="act-card"><div class="act-card-num">'+m.terms+'기</div><div class="act-card-label">연속 의정활동</div></div>'
+      +'</div></div>'},
+    {t:'학력 및 주요 약력',h:function(){
+      var raw=(m.careerRaw||'').trim();
+      if(!raw) return '<p style="color:var(--muted);font-size:.85rem;padding:.5rem 0">정보 없음</p>';
+      var lines=raw.split(/\r?\n/).map(function(l){return l.trim();}).filter(Boolean);
+      return '<div style="font-size:.82rem;line-height:1.8;color:var(--text2)">'+lines.map(function(l){
+        return '<div style="padding:.15rem 0;border-bottom:1px solid rgba(255,255,255,0.05)">'+l+'</div>';
+      }).join('')+'</div>';
+    }()},
+
+  ].map(function(sec){
+    return '<div class="d-section"><div class="d-section-title">'+sec.t+'</div>'+sec.h+'</div>';
+  }).join('');
+
+  // 법안 데이터 비동기 로드
+  if(m.monaCode) fetchBillsForDetail(m.monaCode);
+}
+
+// 전과기록과 재산공개 정보를 API에서 로드
+async function fetchCriminalAndAssets(monaCode, memberId){
+  try {
+    console.log('📡 전과기록 & 재산공개 로드 시작:', monaCode);
+    // 병렬로 두 요청 실행
+    var crimRes = await fetch(API_BASE+'/api/members/'+monaCode+'/criminal',{signal:AbortSignal.timeout(8000)}).catch(function(){return null;});
+    var assRes  = await fetch(API_BASE+'/api/members/'+monaCode+'/assets',{signal:AbortSignal.timeout(8000)}).catch(function(){return null;});
+    
+    var crimData=null,assData=null;
+    if(crimRes&&crimRes.ok) crimData=await crimRes.json();
+    if(assRes&&assRes.ok)   assData=await assRes.json();
+    
+    console.log('✅ 전과 정보:',crimData);
+    console.log('✅ 재산 정보:',assData);
+    
+    updateCriminalAndAssetsUI(memberId, crimData, assData);
+  }catch(e){
+    console.error('❌ 전과/재산 로드 실패:',e.message);
+  }
+}
+
+// UI 업데이트 함수
+function updateCriminalAndAssetsUI(memberId, crimData, assData){
+  if(!currentMember || currentMember.id !== memberId) return;
+  
+  // 전과 기록 업데이트
+  if(crimData){
+    var criminalHTML='';
+    if(crimData.status==='ok'&&crimData.count>0){
+      currentMember.criminalBadge='warn';
+      currentMember.criminal=crimData.criminal;
+      criminalHTML='<table class="info-table">'
+        +'<tr><td>전과 여부</td><td><span class="badge-warn">있음</span></td></tr>'
+        +'<tr><td>건수</td><td>'+crimData.count+'건</td></tr>'
+        +'<tr><td>상세 내용</td><td>'+crimData.criminal+'</td></tr>'
+        +'</table>';
+    }else{
+      currentMember.criminalBadge='ok';
+      currentMember.criminal='없음';
+      criminalHTML='<table class="info-table">'
+        +'<tr><td>전과 여부</td><td><span class="badge-ok">없음</span></td></tr>'
+        +'</table>';
+    }
+    var crimSection=document.querySelector('[data-section="criminal"]');
+    if(crimSection) crimSection.innerHTML=criminalHTML;
+  }
+  
+  // 재산 공개 업데이트
+  if(assData){
+    var assHTML='';
+    if(assData.status==='ok'||assData.status==='unavailable'){
+      var detail=[];
+      if(assData.realEstate) detail.push('부동산 '+assData.realEstate);
+      if(assData.financial) detail.push('금융 '+assData.financial);
+      if(assData.vehicle) detail.push('차량 '+assData.vehicle);
+      if(assData.debt) detail.push('채무 '+assData.debt);
+      
+      currentMember.assets={
+        year:assData.year||2024,
+        total:assData.total||'정보 없음',
+        detail:detail.join(', ')||assData.detail||'상세 정보 없음'
+      };
+      
+      assHTML='<table class="info-table">'
+        +'<tr><td>공개 연도</td><td>'+(currentMember.assets.year||'미상')+'년</td></tr>'
+        +'<tr><td>총 재산</td><td style="font-weight:600;color:var(--white)">'+currentMember.assets.total+'</td></tr>'
+        +'<tr><td>상세 내역</td><td>'+currentMember.assets.detail+'</td></tr>'
+        +'</table>';
+    }else{
+      currentMember.assets={year:2024,total:'정보 없음',detail:''};
+      assHTML='<table class="info-table">'
+        +'<tr><td>공개 정보</td><td>조회 불가</td></tr>'
+        +'</table>';
+    }
+    var assSection=document.querySelector('[data-section="assets"]');
+    if(assSection) assSection.innerHTML=assHTML;
+  }
+}
+
+function updateBillsUI(proposed, passed, expired){
+  var ep=document.getElementById('d-bill-proposed');
+  var eg=document.getElementById('d-bill-passed');
+  var ex=document.getElementById('d-bill-expired');
+  if(ep) ep.textContent = proposed!=null ? proposed : '—';
+  if(eg) eg.textContent = passed!=null   ? passed   : '—';
+  if(ex) ex.textContent = expired!=null  ? expired  : '—';
+}
+async function fetchBillsForDetail(monaCode){
+  try{
+    const r = await fetch(API_BASE+'/api/members/'+monaCode+'/bills',{signal:AbortSignal.timeout(8000)});
+    if(!r.ok) return;
+    const d = await r.json();
+    updateBillsUI(d.total, d.passed, d.expired);
+  }catch(e){ console.warn('bills fetch fail:', e.message); }
+}
+
+function updateDetailVoteUI(id){
+  var v=votes[id]||{likes:0,dislikes:0},myV=myVotes[id],total=v.likes+v.dislikes;
+  document.getElementById('d-like-count').textContent   =v.likes.toLocaleString();
+  document.getElementById('d-dislike-count').textContent=v.dislikes.toLocaleString();
+  document.getElementById('d-like-btn').className   ='d-vbtn'+(myV==='like'?' liked':'');
+  document.getElementById('d-dislike-btn').className='d-vbtn'+(myV==='dislike'?' disliked':'');
+  document.getElementById('d-vote-title').textContent='민심 투표';
+  document.getElementById('d-total-votes').textContent=total>0?'총 '+total.toLocaleString()+'명 참여':'아직 투표가 없습니다';
+  var badge=document.getElementById('d-my-status');
+  if(myV){badge.style.display='inline-block';badge.textContent=myV==='like'?'👍 호감 선택됨':'👎 불호 선택됨';}
+  else badge.style.display='none';
+}
+
+async function detailVote(type){
+  if(!currentMember) return;
+  await applyVote(currentMember.id,type);
+  updateDetailVoteUI(currentMember.id);
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+function fixNavbar(){
+  var header = document.querySelector('.header');
+  var navbar  = document.getElementById('main-navbar');
+  var legend  = document.getElementById('map-legend');
+  if(!header) return;
+  var hh = header.offsetHeight;
+  document.documentElement.style.setProperty('--header-h', hh+'px');
+  if(navbar){
+    var nh = navbar.offsetHeight;
+    document.documentElement.style.setProperty('--navbar-bottom', (hh+nh)+'px');
+    // 본문 상단 여백 = header + navbar + (범례가 보이면 legend 높이)
+    var legendH = (legend && legend.style.display!=='none') ? legend.offsetHeight : 0;
+    document.documentElement.style.setProperty('--navbar-bottom', (hh+nh)+'px');
+    document.documentElement.style.setProperty('--content-top', (hh+nh+legendH+4)+'px');
+  }
+}
+async function init(){
+  fixNavbar();
+  window.addEventListener('resize', fixNavbar);
+  await fetchMembersFromAPI();
+  // API 실패 시 내장 데이터로 매핑
+  if(!MEMBERS_API) buildSeatMapping(MEMBERS);
+  await loadAll();
+  renderFilters();
+  renderMap();
+  setTimeout(fixNavbar,100);
+  routeFromURL();
+}
+init();
+</script>
+</body>
+</html>
